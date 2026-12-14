@@ -83,7 +83,7 @@
     button { font-family: var(--font-sans); cursor: pointer; border: none; background: none; color: inherit; touch-action: manipulation; }
 
     /* ========================================================================
-       3. STARTUP SPLASH — EXPLOSION OF 30 ROOTS & FORMULAS (CANVAS 2D)
+       3. STARTUP SPLASH — EXPLOSION OF 30 ROOTS, POINTS & FORMULAS (CANVAS 2D)
        ======================================================================== */
     .splash-overlay {
       position: fixed;
@@ -226,7 +226,7 @@
     .btn-skip-top:active { transform: scale(0.92); }
 
     /* ========================================================================
-       4. MODALS (3-STEP ONBOARDING, DEVICE CALIBRATION & HELP/PWA)
+       4. MODALS (3-STEP ONBOARDING, FULL-SCREEN SETUP & HELP/PWA)
        ======================================================================== */
     .modal-backdrop {
       position: fixed;
@@ -288,7 +288,7 @@
     .btn-m3-filled { min-height: 42px; padding: 11px 26px; border-radius: 999px; font-size: 14px; font-weight: 700; background: var(--accent); color: #D9E7E8; }
     .btn-m3-filled:active { transform: scale(0.94); }
 
-    /* Full-Screen "Настраиваем под вас" Personalization Screen (NO device detection) */
+    /* Full-Screen "Настраиваем под вас" Personalization Screen */
     .setup-overlay {
       position: fixed;
       inset: 0;
@@ -594,12 +594,19 @@
       pointer-events: none;
     }
 
-    /* Clickable Roots Pill & Popover */
-    .hud-roots-btn {
+    /* Row 2 HUD: Points & Roots Pills */
+    .hud-pills-row {
       position: absolute;
       top: 42px;
       left: 10px;
       z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      pointer-events: none;
+    }
+
+    .hud-pill-btn {
       pointer-events: auto;
       display: inline-flex;
       align-items: center;
@@ -614,15 +621,92 @@
       font-size: 11px;
       font-weight: 600;
     }
-    .hud-roots-btn:active { transform: scale(0.94); }
-    .hud-roots-btn.open { border-color: var(--accent); }
+    .hud-pill-btn:active { transform: scale(0.94); }
+    .hud-pill-btn.open { border-color: var(--accent); background: var(--accent-container); }
+
+    .hud-points-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-primary); border: 1.5px solid var(--accent-bright); flex-shrink: 0; }
     .hud-roots-dot { width: 7px; height: 7px; border-radius: 2px; transform: rotate(45deg); background: var(--accent-bright); flex-shrink: 0; }
 
+    /* Table of Values Popover (x | y) */
+    .table-popover {
+      position: absolute;
+      top: 76px;
+      left: 10px;
+      z-index: 22;
+      width: min(256px, calc(100% - 20px));
+      max-height: 248px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background: var(--bg-card);
+      border: 1px solid var(--outline);
+      border-radius: 20px;
+      padding: 10px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.38);
+      display: none;
+      pointer-events: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .table-popover.open { display: flex; pointer-events: auto; }
+    .table-pop-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4px 4px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+      border-bottom: 1px solid var(--outline);
+    }
+    .val-table-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .val-table-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 3px 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-bright);
+      text-align: center;
+    }
+    .val-table-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 12px;
+      background: var(--bg-base);
+      border: 1px solid var(--outline);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      text-align: center;
+      transition: transform 0.12s var(--ease-spring), background-color 0.12s;
+    }
+    .val-table-row:active {
+      transform: scale(0.96);
+      background: var(--accent);
+      color: #D9E7E8;
+      border-color: transparent;
+    }
+    .val-table-row span:first-child {
+      border-right: 1px solid var(--outline);
+    }
+
+    /* Roots Popover */
     .roots-popover {
       position: absolute;
       top: 76px;
       left: 10px;
-      z-index: 20;
+      z-index: 22;
       width: min(264px, calc(100% - 20px));
       max-height: 220px;
       overflow-y: auto;
@@ -653,7 +737,7 @@
     }
     .root-chip:active { transform: scale(0.92); background: var(--accent); color: #D9E7E8; }
     .root-chip.y-axis { border-color: var(--accent); color: var(--accent-bright); }
-    .roots-empty { font-size: 12px; color: var(--text-secondary); }
+    .roots-empty { font-size: 12px; color: var(--text-secondary); padding: 4px; }
 
     /* Active Easter Egg Badge (Inside Canvas, never hides header) */
     .egg-badge {
@@ -962,7 +1046,7 @@
     <defs id="m3ShapesDefs"></defs>
   </svg>
 
-  <!-- 1. STARTUP SPLASH: EXPLOSION OF 30 ROOTS & FORMULAS (NO BUBBLE) -->
+  <!-- 1. STARTUP SPLASH: EXPLOSION OF 30 ROOTS, POINTS & FORMULAS (NO BUBBLE) -->
   <div class="splash-overlay" id="splashOverlay">
     <canvas id="splashCanvas"></canvas>
     <button type="button" class="btn-skip-top" id="btnSplashSkip" onclick="if(window.__glSkipAll){window.__glSkipAll();}else{var s=document.getElementById('splashOverlay');if(s){s.style.display='none';s.style.pointerEvents='none';}}">Пропустить</button>
@@ -989,12 +1073,12 @@
       </div>
     </div>
   </div>
-  <!-- Independent failsafe script: guarantees splash CTA appears within 1.8s -->
+  <!-- Independent failsafe script: guarantees splash CTA appears within 1.6s -->
   <script>
     setTimeout(function() {
       var ov = document.getElementById('splashOverlay');
       if (ov && !ov.classList.contains('hidden')) ov.classList.add('burst-done');
-    }, 1800);
+    }, 1600);
   </script>
 
   <!-- 2. 3-STEP ONBOARDING MODAL -->
@@ -1040,10 +1124,10 @@
         </div>
       </div>
       <div class="setup-checklist" id="setupChecklist">
-        <div class="setup-item"><span class="setup-check">✓</span><span>Подключаем математический парсер x и y</span></div>
-        <div class="setup-item"><span class="setup-check">✓</span><span>Калибруем координатную сетку и поиск корней</span></div>
-        <div class="setup-item"><span class="setup-check">✓</span><span>Загружаем 72 формулы и 10 пасхалок</span></div>
-        <div class="setup-item"><span class="setup-check">✓</span><span>Оптимизируем плавность интерфейса</span></div>
+        <div class="setup-item"><span class="setup-check">✓</span><span>Подготовка координатной сетки</span></div>
+        <div class="setup-item"><span class="setup-check">✓</span><span>Расчёт таблиц точных точек</span></div>
+        <div class="setup-item"><span class="setup-check">✓</span><span>Настройка парсера корней и модулей</span></div>
+        <div class="setup-item"><span class="setup-check">✓</span><span>Подключение каталога формул</span></div>
       </div>
     </div>
   </div>
@@ -1096,10 +1180,19 @@
       <div class="canvas-stage" id="canvasStage">
         <canvas id="graphCanvas"></canvas>
         <div class="hud-coord" id="hudCoord">x: 0.00  y: 0.00</div>
-        <button type="button" class="hud-roots-btn" id="hudRootsBtn" aria-label="Список корней">
-          <span class="hud-roots-dot"></span>
-          <span id="hudRootsText">Корни: 0</span>
-        </button>
+
+        <div class="hud-pills-row">
+          <button type="button" class="hud-pill-btn" id="hudPointsBtn" aria-label="Таблица точек">
+            <span class="hud-points-dot"></span>
+            <span id="hudPointsText">Точки: 0</span>
+          </button>
+          <button type="button" class="hud-pill-btn" id="hudRootsBtn" aria-label="Список корней">
+            <span class="hud-roots-dot"></span>
+            <span id="hudRootsText">Корни: 0</span>
+          </button>
+        </div>
+
+        <div class="table-popover" id="tablePopover" role="dialog" aria-label="Таблица значений"></div>
         <div class="roots-popover" id="rootsPopover" role="dialog" aria-label="Список корней"></div>
 
         <div class="egg-badge" id="eggBadge">
@@ -1109,7 +1202,7 @@
         </div>
 
         <div class="canvas-controls">
-          <button type="button" class="canvas-btn active" id="btnKeyPoints" title="Показать корни" aria-label="Показать корни">
+          <button type="button" class="canvas-btn active" id="btnKeyPoints" title="Показать точки и корни" aria-label="Показать точки и корни">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="12" r="2.8"/><circle cx="12" cy="6" r="2.8"/><circle cx="18" cy="16" r="2.8"/></svg>
           </button>
           <button type="button" class="canvas-btn" id="btnResetView" title="Центр (0, 0)" aria-label="Центр (0, 0)">
@@ -1126,13 +1219,13 @@
 
       <section class="bottom-dock">
         <div class="formula-info-bar">
-          <span class="info-tag" id="infoTag">10 класс</span>
-          <div class="info-text" id="infoText"><strong>Синусоида</strong> — Период 2π, корни в точках πk</div>
+          <span class="info-tag" id="infoTag">Корни √</span>
+          <div class="info-text" id="infoText"><strong>Квадратный корень</strong> — Точки: (0;0), (1;1), (4;2), (9;3)</div>
         </div>
 
         <div class="formula-capsule" id="formulaCapsule">
           <span class="formula-eq">ƒ</span>
-          <input type="text" id="formulaInput" class="formula-field" value="y = sin(x)" placeholder="y = sin(x), √(x), x^2 + y^2 = 9, |x| + |y| = 4..." autocomplete="off" spellcheck="false" aria-label="Уравнение" />
+          <input type="text" id="formulaInput" class="formula-field" value="y = √(x)" placeholder="y = √(x), y = x^2, x^2 + y^2 = 9, |x| + |y| = 4..." autocomplete="off" spellcheck="false" aria-label="Уравнение" />
           <button type="button" class="btn-clear-formula" id="btnClearFormula" aria-label="Очистить">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
           </button>
@@ -1236,8 +1329,12 @@
         text: 'rgba(217, 231, 232, 0.72)',
         curveGlow: 'rgba(82, 138, 154, 0.34)',
         curveMain: '#72B2C4',
+        ptFill: '#D9E7E8',
+        ptStroke: '#528A9A',
         rootFill: '#D9E7E8',
         yintStroke: '#72B2C4',
+        pillBg: '#2F3038',
+        pillBorder: 'rgba(217, 231, 232, 0.22)',
         dotFill: '#D9E7E8',
         dotStroke: '#528A9A'
       },
@@ -1249,8 +1346,12 @@
         text: 'rgba(37, 37, 43, 0.68)',
         curveGlow: 'rgba(82, 138, 154, 0.24)',
         curveMain: '#3B6F7E',
+        ptFill: '#25252B',
+        ptStroke: '#528A9A',
         rootFill: '#25252B',
         yintStroke: '#528A9A',
+        pillBg: '#EEF5F6',
+        pillBorder: 'rgba(37, 37, 43, 0.18)',
         dotFill: '#25252B',
         dotStroke: '#528A9A'
       }
@@ -1270,75 +1371,75 @@
       ['y = x', 'Прямая y = x', '7 класс', 'Биссектриса I и III четвертей', 52],
       ['y = 2x', 'Прямая y = 2x', '7 класс', 'Прямая пропорциональность k = 2', 52],
       ['y = -x', 'Обратная прямая', '7 класс', 'Биссектриса II и IV четвертей', 52],
-      ['y = x^2', 'Парабола', '7 класс', 'Классическая квадратичная функция', 52],
-      ['y = -x^2', 'Перевёрнутая парабола', '7 класс', 'Ветви вниз, вершина в (0; 0)', 52],
-      ['y = x^3', 'Кубическая парабола', '7 класс', 'Нечётная степенная функция', 52],
-      ['y = 0.5x^2', 'Широкая парабола', '7 класс', 'Сжатая по вертикали парабола', 52],
+      ['y = x^2', 'Парабола', '7 класс', 'Классическая квадратичная функция', 48],
+      ['y = -x^2', 'Перевёрнутая парабола', '7 класс', 'Ветви вниз, вершина в (0; 0)', 48],
+      ['y = x^3', 'Кубическая парабола', '7 класс', 'Нечётная степенная функция', 46],
+      ['y = 0.5x^2', 'Широкая парабола', '7 класс', 'Сжатая по вертикали парабола', 48],
 
       // 8 класс (7)
       ['y = 1/x', 'Гипербола 1/x', '8 класс', 'Обратная пропорциональность', 52],
       ['y = -4/x', 'Гипербола −4/x', '8 класс', 'Ветви во II и IV четвертях', 44],
       ['y = 2/x', 'Гипербола 2/x', '8 класс', 'Классическая гипербола в I и III ч.', 48],
-      ['y = x^2 - 4', 'Парабола x² − 4', '8 класс', 'Два корня: x = −2 и x = 2', 48],
-      ['y = 4 - x^2', 'Арка 4 − x²', '8 класс', 'Перевёрнутая парабола, корни ±2', 48],
-      ['y = x^2 - 1', 'Парабола x² − 1', '8 класс', 'Корни в точках −1 и 1', 56],
+      ['y = x^2 - 4', 'Парабола x² − 4', '8 класс', 'Два корня: x = −2 и x = 2', 46],
+      ['y = 4 - x^2', 'Арка 4 − x²', '8 класс', 'Перевёрнутая парабола, корни ±2', 46],
+      ['y = x^2 - 1', 'Парабола x² − 1', '8 класс', 'Корни в точках −1 и 1', 54],
       ['y = -2x', 'Прямая y = −2x', '8 класс', 'Убывающая прямая через (0; 0)', 52],
 
       // 9 класс (7)
       ['x^2 + y^2 = 9', 'Окружность R = 3', '9 класс', 'Каноническое уравнение круга', 48],
       ['x^2/9 + y^2/4 = 1', 'Эллипс 3×2', '9 класс', 'Полуоси 3 по X и 2 по Y', 48],
-      ['y = x^4 - 4x^2', 'W-парабола', '9 класс', 'Корни в точках −2, 0 и 2', 48],
-      ['y = x^3 - 3x', 'Полином x³ − 3x', '9 класс', 'Три корня: −√3, 0 и √3', 54],
+      ['y = x^4 - 4x^2', 'W-парабола', '9 класс', 'Корни в точках −2, 0 и 2', 46],
+      ['y = x^3 - 3x', 'Полином x³ − 3x', '9 класс', 'Три корня: −√3, 0 и √3', 52],
       ['y = 1/x^2', 'Обратный квадрат', '9 класс', 'Чётная гипербола над осью X', 52],
-      ['x = y^2', 'Боковая парабола', '9 класс', 'Обратная парабола вдоль оси X', 52],
-      ['x = y^3', 'Боковая кубическая', '9 класс', 'Обратная кубическая парабола', 52],
+      ['x = y^2', 'Боковая парабола', '9 класс', 'Точки: (0;0), (1;±1), (4;±2), (9;±3)', 34],
+      ['x = y^3', 'Боковая кубическая', '9 класс', 'Обратная кубическая парабола', 44],
 
       // 10 класс (8)
-      ['y = sin(x)', 'Синусоида', '10 класс', 'Период 2π, корни в точках πk', 52],
-      ['y = cos(x)', 'Косинусоида', '10 класс', 'Чётная волна, корни π/2 + πk', 52],
-      ['y = tg(x)', 'Тангенсоида', '10 класс', 'Период π, асимптоты π/2 + πk', 50],
-      ['y = ctg(x)', 'Котангенсоида', '10 класс', 'Убывающие ветви, корни π/2 + πk', 50],
+      ['y = sin(x)', 'Синусоида', '10 класс', 'Период 2π, корни в точках πk', 48],
+      ['y = cos(x)', 'Косинусоида', '10 класс', 'Чётная волна, корни π/2 + πk', 48],
+      ['y = tg(x)', 'Тангенсоида', '10 класс', 'Период π, асимптоты π/2 + πk', 48],
+      ['y = ctg(x)', 'Котангенсоида', '10 класс', 'Убывающие ветви, корни π/2 + πk', 48],
       ['y = arcsin(x)', 'Арксинус', '10 класс', 'Обратный синус на [−1; 1]', 78],
-      ['y = arccos(x)', 'Арккосинус', '10 класс', 'Убывает на [−1; 1] от π до 0', 66],
+      ['y = arccos(x)', 'Арккосинус', '10 класс', 'Убывает на [−1; 1] от π до 0', 64],
       ['y = arctg(x)', 'Арктангенс', '10 класс', 'S-кривая между −π/2 и π/2', 54],
-      ['y = sin(2x) + cos(x)', 'Сумма гармоник', '10 класс', 'Сложная периодическая волна', 50],
+      ['y = sin(2x) + cos(x)', 'Сумма гармоник', '10 класс', 'Сложная периодическая волна', 48],
 
       // 11 класс (7)
-      ['y = e^x', 'Экспонента eˣ', '11 класс', 'Непрерывный рост через (0; 1)', 52],
-      ['y = 2^x', 'Показательная 2ˣ', '11 класс', 'Степень двойки, y > 0', 52],
-      ['y = ln(x)', 'Натуральный логарифм', '11 класс', 'Корень в x = 1, область x > 0', 52],
-      ['y = ln(|x|)', 'Чётный логарифм', '11 класс', 'Симметричные ветви с корнями ±1', 52],
+      ['y = e^x', 'Экспонента eˣ', '11 класс', 'Непрерывный рост через (0; 1)', 50],
+      ['y = 2^x', 'Показательная 2ˣ', '11 класс', 'Точки: (0;1), (1;2), (2;4), (3;8)', 48],
+      ['y = ln(x)', 'Натуральный логарифм', '11 класс', 'Точки: (1;0), (e;1), (e²;2)', 48],
+      ['y = ln(|x|)', 'Чётный логарифм', '11 класс', 'Симметричные ветви с корнями ±1', 48],
       ['y = x*e^(-x^2)', 'Нечётная Гауссиана', '11 класс', 'Два экстремума в ±1/√2', 68],
       ['y = e^(-x^2)', 'Колокол Гаусса', '11 класс', 'Нормальное распределение', 68],
       ['y = x^2*ln(|x|)', 'Кривая x²·ln|x|', '11 класс', 'Три корня: −1, 0 и 1', 64],
 
       // Корни √ (14)
-      ['y = √(x)', 'Корень √x', 'Корни √', 'Классический корень, x ≥ 0', 52],
-      ['y = ∛(x)', 'Кубический ∛x', 'Корни √', 'Нечётный корень для всех x', 52],
-      ['y = root(4, x)', 'Корень 4-й степени', 'Корни √', 'Крутой подъём от (0; 0)', 56],
-      ['y = root(5, x)', 'Корень 5-й степени', 'Корни √', 'Нечётный корень 5-й степени', 56],
+      ['y = √(x)', 'Квадратный корень', 'Корни √', 'Точки: (0;0), (1;1), (4;2), (9;3)', 32],
+      ['y = -√(x)', 'Отрицательный корень', 'Корни √', 'Точки: (0;0), (1;−1), (4;−2), (9;−3)', 32],
+      ['y = ∛(x)', 'Кубический ∛x', 'Корни √', 'Точки: (−8;−2), (−1;−1), (0;0), (1;1), (8;2)', 34],
+      ['y = root(4, x)', 'Корень 4-й степени', 'Корни √', 'Точки: (0;0), (1;1), (16;2)', 34],
+      ['y = root(5, x)', 'Корень 5-й степени', 'Корни √', 'Точки: (−1;−1), (0;0), (1;1), (32;2)', 44],
       ['y = √(9 - x^2)', 'Полукруг √(9 − x²)', 'Корни √', 'Верхняя дуга окружности R = 3', 48],
       ['y = √(x^2 - 4)', 'Крылья √(x² − 4)', 'Корни √', 'Две ветви при |x| ≥ 2', 44],
-      ['y = √(|x|)', 'Птичка √|x|', 'Корни √', 'Остриё в (0; 0), чётная кривая', 52],
-      ['y = ∛(x^2)', 'Полукубическая ∛(x²)', 'Корни √', 'Острый клюв в точке (0; 0)', 52],
-      ['y = √(x) - x/2', 'Арка √x − x/2', 'Корни √', 'Два корня: x = 0 и x = 4', 52],
-      ['y = √(sin(x))', 'Арки √sin(x)', 'Корни √', 'Определён там, где sin(x) ≥ 0', 50],
-      ['√(|x|) + √(|y|) = 2', 'Астроида-звезда', 'Корни √', 'Четырёхконечная вогнутая звезда', 46],
+      ['y = √(|x|)', 'Птичка √|x|', 'Корни √', 'Точки: (±1;1), (±4;2), (±9;3)', 32],
+      ['y = ∛(x^2)', 'Полукубическая ∛(x²)', 'Корни √', 'Точки: (±1;1), (±8;4)', 36],
+      ['y = √(x) - x/2', 'Арка √x − x/2', 'Корни √', 'Два корня: x = 0 и x = 4', 48],
+      ['y = √(sin(x))', 'Арки √sin(x)', 'Корни √', 'Определён там, где sin(x) ≥ 0', 48],
+      ['√(|x|) + √(|y|) = 2', 'Астроида-звезда', 'Корни √', 'Четырёхконечная вогнутая звезда', 44],
       ['y = √(4 - |x|)', 'Купол √(4 − |x|)', 'Корни √', 'Симметричный купол, корни ±4', 44],
-      ['y = x*√(|x|)', 'Кривая x·√|x|', 'Корни √', 'Гладкая нечётная степенная кривая', 52],
-      ['y = ∛(x^3 - 3x)', 'Корень ∛(x³ − 3x)', 'Корни √', 'Три корня: −√3, 0 и √3', 52],
+      ['y = x*√(|x|)', 'Кривая x·√|x|', 'Корни √', 'Точки: (0;0), (±1;±1), (±4;±8)', 44],
 
       // Модули |x| (12)
-      ['y = |x|', 'Модуль |x|', 'Модули |x|', 'Базовая V-галочка в (0; 0)', 52],
+      ['y = |x|', 'Модуль |x|', 'Модули |x|', 'Базовая V-галочка в (0; 0)', 50],
       ['y = |x^2 - 4|', 'Отражённая парабола', 'Модули |x|', 'W-профиль с корнями в ±2', 46],
-      ['y = ||x| - 2|', 'Двойной модуль', 'Модули |x|', 'Ломаная W-линия с корнями ±2', 52],
-      ['y = |||x| - 2| - 1|', 'Тройной модуль', 'Модули |x|', 'Корона с 4 корнями: ±1 и ±3', 52],
+      ['y = ||x| - 2|', 'Двойной модуль', 'Модули |x|', 'Ломаная W-линия с корнями ±2', 50],
+      ['y = |||x| - 2| - 1|', 'Тройной модуль', 'Модули |x|', 'Корона с 4 корнями: ±1 и ±3', 50],
       ['|x| + |y| = 4', 'Ромб |x| + |y| = 4', 'Модули |x|', 'Манхэттенская окружность', 42],
       ['max(|x|, |y|) = 3', 'Квадрат max(|x|,|y|)', 'Модули |x|', 'Идеальный квадрат со стороной 6', 46],
-      ['y = |sin(x)|', 'Арки |sin(x)|', 'Модули |x|', 'Прыгающие полуволны над осью X', 50],
-      ['y = sin(|x|)', 'Чётный sin(|x|)', 'Модули |x|', 'Зеркальная симметрия от оси Y', 50],
-      ['y = x/|x|', 'Знак числа x/|x|', 'Модули |x|', 'Ступенька −1 и +1 с разрывом в 0', 54],
-      ['y = |x^3 - 3x|', 'Модуль кубической', 'Модули |x|', 'Отражённый полином с 3 корнями', 52],
+      ['y = |sin(x)|', 'Арки |sin(x)|', 'Модули |x|', 'Прыгающие полуволны над осью X', 48],
+      ['y = sin(|x|)', 'Чётный sin(|x|)', 'Модули |x|', 'Зеркальная симметрия от оси Y', 48],
+      ['y = x/|x|', 'Знак числа x/|x|', 'Модули |x|', 'Ступенька −1 и +1 с разрывом в 0', 52],
+      ['y = |x^3 - 3x|', 'Модуль кубической', 'Модули |x|', 'Отражённый полином с 3 корнями', 50],
       ['|x| - |y| = 2', 'Крест |x| − |y| = 2', 'Модули |x|', 'Ломаные ветви гиперболы', 48],
       ['y = |x| - 2', 'Сдвиг |x| − 2', 'Модули |x|', 'Угол с корнями −2 и 2', 50],
 
@@ -1351,8 +1452,8 @@
       ['y = x*sin(1/x)', 'Затухающий x·sin(1/x)', 'Вышмат', 'Сжимается к нулю в (0; 0)', 72],
       ['sin(x) + sin(y) = 0', 'Шахматная решётка', 'Вышмат', 'Периодическая сетка диагоналей', 38],
       ['x^2 - y^2 = 4', 'Равнобочная гипербола', 'Вышмат', 'Две ветви с вершинами (±2; 0)', 46],
-      ['y = (e^x + e^(-x))/2', 'Цепная линия ch(x)', 'Вышмат', 'Форма провисшей цепи через (0; 1)', 52],
-      ['y = (e^x - e^(-x))/2', 'Гиперболический sh(x)', 'Вышмат', 'Нечётная кривая через (0; 0)', 52]
+      ['y = (e^x + e^(-x))/2', 'Цепная линия ch(x)', 'Вышмат', 'Форма провисшей цепи через (0; 1)', 50],
+      ['y = (e^x - e^(-x))/2', 'Гиперболический sh(x)', 'Вышмат', 'Нечётная кривая через (0; 0)', 50]
     ];
 
     /* ========================================================================
@@ -1381,26 +1482,6 @@
         zoom: 56
       },
       {
-        id: 'dna',
-        keys: ['днк', 'dna'],
-        title: 'Спираль ДНК',
-        icon: '🧬',
-        shape: '#m3-clover',
-        riddle: 'Молекула жизни из двух переплетённых спиралей',
-        expr: 'y = 2*sin(x); y = -2*sin(x)',
-        zoom: 48
-      },
-      {
-        id: 'infinity',
-        keys: ['бесконечность', 'infinity'],
-        title: 'Бесконечность ∞',
-        icon: '∞',
-        shape: '#m3-pill',
-        riddle: 'Перевёрнутая восьмёрка без начала и конца',
-        expr: '(x^2 + y^2)^2 = 16*(x^2 - y^2)',
-        zoom: 44
-      },
-      {
         id: 'star',
         keys: ['звезда', 'star'],
         title: 'Астроида-звезда',
@@ -1411,14 +1492,14 @@
         zoom: 42
       },
       {
-        id: 'google',
-        keys: ['цветок', 'гугл', 'google'],
-        title: 'Цветок Material You',
-        icon: '✿',
-        shape: '#m3-cookie9',
-        riddle: 'Компания, создавшая Android и дизайн Material You',
-        expr: '(x^2 + y^2)^3 = 36*(x^2 - y^2)^2',
-        zoom: 46
+        id: 'infinity',
+        keys: ['бесконечность', 'infinity'],
+        title: 'Бесконечность ∞',
+        icon: '∞',
+        shape: '#m3-pill',
+        riddle: 'Перевёрнутая восьмёрка без начала и конца',
+        expr: '(x^2 + y^2)^2 = 9*(x^2 - y^2)',
+        zoom: 48
       },
       {
         id: 'wave',
@@ -1441,24 +1522,44 @@
         zoom: 52
       },
       {
+        id: 'google',
+        keys: ['гугл', 'google'],
+        title: 'Цветок Material You',
+        icon: '✿',
+        shape: '#m3-cookie9',
+        riddle: 'Компания, создавшая Android и дизайн Material You',
+        expr: '√(x^2 + y^2) = 3 + 0.55*cos(9*atan2(y, x))',
+        zoom: 46
+      },
+      {
+        id: 'dna',
+        keys: ['днк', 'dna'],
+        title: 'Спираль ДНК',
+        icon: '🧬',
+        shape: '#m3-clover',
+        riddle: 'Молекула жизни из двух переплетённых спиралей',
+        expr: 'y = 2*sin(x); y = -2*sin(x)',
+        zoom: 48
+      },
+      {
         id: 'galaxy',
         keys: ['галактика', 'galaxy'],
         title: 'Спиральная галактика',
         icon: '✦',
         shape: '#m3-cookie12',
         riddle: 'Огромный вихрь из миллиардов звёзд в космосе',
-        expr: 'sin(sqrt(x^2 + y^2) - 2*atan2(y, x)) = 0',
+        expr: 'sin(√(x^2 + y^2) - 2*atan2(y, x)) = 0',
         zoom: 38
       },
       {
-        id: 'matrix',
-        keys: ['матрица', 'matrix'],
-        title: 'Решётка Матрицы',
-        icon: '⌘',
+        id: 'butterfly',
+        keys: ['бабочка', 'butterfly'],
+        title: 'Крылья бабочки',
+        icon: '🦋',
         shape: '#m3-hex',
-        riddle: 'Культовый фильм про Нео и зелёный код',
-        expr: 'sin(x)*cos(y) = 0',
-        zoom: 42
+        riddle: 'Красивое насекомое с симметричными крыльями',
+        expr: '(x^2 + y^2)^3 = 36*(x^2 - y^2)^2',
+        zoom: 46
       }
     ];
 
@@ -1467,17 +1568,17 @@
        ======================================================================== */
     let foundEggs = [];
     try {
-      const saved = JSON.parse(safeStorage.get('gl_eggs_v10') || '[]');
+      const saved = JSON.parse(safeStorage.get('gl_eggs_v11') || '[]');
       if (Array.isArray(saved)) foundEggs = saved;
     } catch (e) {}
 
     const state = {
       mode: 'dark',
       W: 320, H: 320, dpr: 1,
-      view: { cx: 0, cy: 0, scale: 52 },
-      targetView: { cx: 0, cy: 0, scale: 52 },
+      view: { cx: 4.5, cy: 1.5, scale: 32 },
+      targetView: { cx: 4.5, cy: 1.5, scale: 32 },
       vel: { vx: 0, vy: 0 },
-      expr: 'y = sin(x)',
+      expr: 'y = √(x)',
       compiled: null,
       activeCat: 'Все',
       search: '',
@@ -1486,6 +1587,7 @@
       tracerPhase: 0,
       lastTracerY: null,
       cursorPt: null,
+      tablePoints: [],
       rootsData: { xRoots: [], yInts: [] },
       rootRipples: [],
       activeEgg: null,
@@ -1517,6 +1619,9 @@
     const graphCanvas = $('graphCanvas');
     const gCtx = graphCanvas ? graphCanvas.getContext('2d') : null;
     const hudCoord = $('hudCoord');
+    const hudPointsBtn = $('hudPointsBtn');
+    const hudPointsText = $('hudPointsText');
+    const tablePopover = $('tablePopover');
     const hudRootsBtn = $('hudRootsBtn');
     const hudRootsText = $('hudRootsText');
     const rootsPopover = $('rootsPopover');
@@ -1559,8 +1664,14 @@
       el.style.display = 'none';
       el.style.pointerEvents = 'none';
     }
+    function closeAllPopovers() {
+      if (tablePopover) tablePopover.classList.remove('open');
+      if (hudPointsBtn) hudPointsBtn.classList.remove('open');
+      if (rootsPopover) rootsPopover.classList.remove('open');
+      if (hudRootsBtn) hudRootsBtn.classList.remove('open');
+    }
 
-    // Splash buttons: "Пропустить" goes straight to graph; "Продолжить" continues sequence
+    // Splash buttons
     on('btnSplashSkip', 'click', () => Splash.dismiss(true));
     on('btnSplashContinue', 'click', () => Splash.dismiss(false));
     window.__glSkipAll = () => Splash.dismiss(true);
@@ -1569,7 +1680,7 @@
     // Header buttons: Catalog, Theme, Help
     on('btnOpenCatalog', 'click', () => {
       try {
-        closeRootsPopover();
+        closeAllPopovers();
         renderCatalog();
         if (catalogBody) catalogBody.scrollTop = 0;
         openOverlay(catalogBackdrop);
@@ -1579,7 +1690,7 @@
       applyTheme(state.mode === 'dark' ? 'light' : 'dark');
     });
     on('btnOpenHelp', 'click', () => {
-      closeRootsPopover();
+      closeAllPopovers();
       openOverlay(helpModal);
     });
 
@@ -1605,29 +1716,37 @@
       if (btnInstallPwa) btnInstallPwa.style.display = 'none';
     });
 
-    // Tutorial buttons
+    // Tutorial & Setup buttons
     on('btnTutSkip', 'click', () => Tutorial.skip());
     on('btnTutNext', 'click', () => Tutorial.next());
-
-    // Fullscreen Personalization skip button
     on('btnSetupSkip', 'click', () => Personalization.finish());
 
-    // Roots HUD pill & popover
-    function closeRootsPopover() {
-      if (rootsPopover) rootsPopover.classList.remove('open');
-      if (hudRootsBtn) hudRootsBtn.classList.remove('open');
-    }
+    // Table of Values & Roots Popovers
+    on(hudPointsBtn, 'click', (e) => {
+      e.stopPropagation();
+      const willOpen = tablePopover && !tablePopover.classList.contains('open');
+      closeAllPopovers();
+      if (willOpen) {
+        buildTablePopover();
+        if (tablePopover) tablePopover.classList.add('open');
+        if (hudPointsBtn) hudPointsBtn.classList.add('open');
+      }
+    });
     on(hudRootsBtn, 'click', (e) => {
       e.stopPropagation();
       const willOpen = rootsPopover && !rootsPopover.classList.contains('open');
-      if (willOpen) buildRootsPopover();
-      if (rootsPopover) rootsPopover.classList.toggle('open', willOpen);
-      if (hudRootsBtn) hudRootsBtn.classList.toggle('open', willOpen);
+      closeAllPopovers();
+      if (willOpen) {
+        buildRootsPopover();
+        if (rootsPopover) rootsPopover.classList.add('open');
+        if (hudRootsBtn) hudRootsBtn.classList.add('open');
+      }
     });
     on(document, 'click', (e) => {
-      if (rootsPopover && rootsPopover.classList.contains('open') && !rootsPopover.contains(e.target) && !hudRootsBtn.contains(e.target)) {
-        closeRootsPopover();
-      }
+      const inTable = tablePopover && tablePopover.contains(e.target);
+      const inRoots = rootsPopover && rootsPopover.contains(e.target);
+      const inBtns = (hudPointsBtn && hudPointsBtn.contains(e.target)) || (hudRootsBtn && hudRootsBtn.contains(e.target));
+      if (!inTable && !inRoots && !inBtns) closeAllPopovers();
     });
 
     // Canvas control buttons
@@ -1637,7 +1756,12 @@
       requestRender();
     });
     on('btnResetView', 'click', () => {
-      state.targetView = { cx: 0, cy: 0, scale: 52 };
+      const norm = normalizeExprKey(state.expr);
+      if (norm === 'y=sqrt(x)' || norm === 'y=√(x)') {
+        frameSqrtDefault();
+      } else {
+        state.targetView = { cx: 0, cy: 0, scale: 48 };
+      }
       state.vel = { vx: 0, vy: 0 };
       scheduleFineImplicit();
       requestRender();
@@ -1683,7 +1807,9 @@
       if (formulaCapsule) formulaCapsule.classList.remove('has-error');
       if (formulaError) formulaError.style.display = 'none';
       state.compiled = null;
+      state.tablePoints = [];
       state.rootsData = { xRoots: [], yInts: [] };
+      if (hudPointsText) hudPointsText.textContent = 'Точки: 0';
       if (hudRootsText) hudRootsText.textContent = 'Корни: 0';
       requestRender();
     });
@@ -1824,7 +1950,7 @@
         state.mode = mode === 'light' ? 'light' : 'dark';
         htmlEl.setAttribute('data-mode', state.mode);
         if (metaTheme) metaTheme.setAttribute('content', state.mode === 'dark' ? '#25252B' : '#D9E7E8');
-        safeStorage.set('gl_theme_v10', state.mode);
+        safeStorage.set('gl_theme_v11', state.mode);
         if (themeIcon) {
           themeIcon.innerHTML = state.mode === 'dark'
             ? '<circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72 1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>'
@@ -2075,16 +2201,309 @@
     })();
 
     /* ========================================================================
-       8. STARTUP SPLASH — EXPLOSION OF 30 ROOTS & FORMULAS (0.85s SPIRAL -> BURST)
+       8. REAL EXACT COORDINATE POINTS ENGINE (CURATED + UNIVERSAL SOLVER)
+       ======================================================================== */
+    function normalizeExprKey(str) {
+      return String(str || '')
+        .toLowerCase()
+        .replace(/\s+/g, '')
+        .replace(/−/g, '-')
+        .replace(/×/g, '*')
+        .replace(/·/g, '*')
+        .replace(/√\(/g, 'sqrt(')
+        .replace(/∛\(/g, 'cbrt(');
+    }
+
+    const PI = Math.PI, E = Math.E;
+    const CURATED_POINTS = {
+      'y=sqrt(x)': [
+        { x: 0, y: 0 }, { x: 1, y: 1 }, { x: 4, y: 2 }, { x: 9, y: 3 }, { x: 16, y: 4 }
+      ],
+      'y=-sqrt(x)': [
+        { x: 0, y: 0 }, { x: 1, y: -1 }, { x: 4, y: -2 }, { x: 9, y: -3 }, { x: 16, y: -4 }
+      ],
+      'y=cbrt(x)': [
+        { x: -8, y: -2 }, { x: -1, y: -1 }, { x: 0, y: 0 }, { x: 1, y: 1 }, { x: 8, y: 2 }
+      ],
+      'y=sqrt(|x|)': [
+        { x: -9, y: 3 }, { x: -4, y: 2 }, { x: -1, y: 1 }, { x: 0, y: 0 }, { x: 1, y: 1 }, { x: 4, y: 2 }, { x: 9, y: 3 }
+      ],
+      'y=root(4,x)': [
+        { x: 0, y: 0 }, { x: 1, y: 1 }, { x: 16, y: 2 }
+      ],
+      'y=root(5,x)': [
+        { x: -1, y: -1 }, { x: 0, y: 0 }, { x: 1, y: 1 }, { x: 32, y: 2 }
+      ],
+      'y=x^2': [
+        { x: -3, y: 9 }, { x: -2, y: 4 }, { x: -1, y: 1 }, { x: 0, y: 0 }, { x: 1, y: 1 }, { x: 2, y: 4 }, { x: 3, y: 9 }
+      ],
+      'y=-x^2': [
+        { x: -3, y: -9 }, { x: -2, y: -4 }, { x: -1, y: -1 }, { x: 0, y: 0 }, { x: 1, y: -1 }, { x: 2, y: -4 }, { x: 3, y: -9 }
+      ],
+      'y=x^3': [
+        { x: -2, y: -8 }, { x: -1, y: -1 }, { x: 0, y: 0 }, { x: 1, y: 1 }, { x: 2, y: 8 }
+      ],
+      'y=1/x': [
+        { x: -4, y: -0.25 }, { x: -2, y: -0.5 }, { x: -1, y: -1 }, { x: -0.5, y: -2 },
+        { x: 0.5, y: 2 }, { x: 1, y: 1 }, { x: 2, y: 0.5 }, { x: 4, y: 0.25 }
+      ],
+      'y=|x|': [
+        { x: -3, y: 3 }, { x: -2, y: 2 }, { x: -1, y: 1 }, { x: 0, y: 0 }, { x: 1, y: 1 }, { x: 2, y: 2 }, { x: 3, y: 3 }
+      ],
+      'y=sin(x)': [
+        { x: -PI, y: 0, xl: '-π', yl: '0' },
+        { x: -PI / 2, y: -1, xl: '-π/2', yl: '-1' },
+        { x: 0, y: 0, xl: '0', yl: '0' },
+        { x: PI / 2, y: 1, xl: 'π/2', yl: '1' },
+        { x: PI, y: 0, xl: 'π', yl: '0' },
+        { x: 3 * PI / 2, y: -1, xl: '3π/2', yl: '-1' },
+        { x: 2 * PI, y: 0, xl: '2π', yl: '0' }
+      ],
+      'y=cos(x)': [
+        { x: -PI, y: -1, xl: '-π', yl: '-1' },
+        { x: -PI / 2, y: 0, xl: '-π/2', yl: '0' },
+        { x: 0, y: 1, xl: '0', yl: '1' },
+        { x: PI / 2, y: 0, xl: 'π/2', yl: '0' },
+        { x: PI, y: -1, xl: 'π', yl: '-1' },
+        { x: 3 * PI / 2, y: 0, xl: '3π/2', yl: '0' },
+        { x: 2 * PI, y: 1, xl: '2π', yl: '1' }
+      ],
+      'y=2^x': [
+        { x: -2, y: 0.25 }, { x: -1, y: 0.5 }, { x: 0, y: 1 }, { x: 1, y: 2 }, { x: 2, y: 4 }, { x: 3, y: 8 }
+      ],
+      'y=e^x': [
+        { x: -1, y: 1 / E, xl: '-1', yl: '1/e' },
+        { x: 0, y: 1, xl: '0', yl: '1' },
+        { x: 1, y: E, xl: '1', yl: 'e' },
+        { x: 2, y: E * E, xl: '2', yl: 'e²' }
+      ],
+      'y=ln(x)': [
+        { x: 1 / E, y: -1, xl: '1/e', yl: '-1' },
+        { x: 1, y: 0, xl: '1', yl: '0' },
+        { x: E, y: 1, xl: 'e', yl: '1' },
+        { x: E * E, y: 2, xl: 'e²', yl: '2' }
+      ],
+      'x^2+y^2=9': [
+        { x: -3, y: 0 }, { x: 0, y: 3 }, { x: 3, y: 0 }, { x: 0, y: -3 }
+      ],
+      '|x|+|y|=4': [
+        { x: -4, y: 0 }, { x: -2, y: 2 }, { x: 0, y: 4 }, { x: 2, y: 2 },
+        { x: 4, y: 0 }, { x: 2, y: -2 }, { x: 0, y: -4 }, { x: -2, y: -2 }
+      ],
+      'x=y^2': [
+        { x: 9, y: -3 }, { x: 4, y: -2 }, { x: 1, y: -1 }, { x: 0, y: 0 },
+        { x: 1, y: 1 }, { x: 4, y: 2 }, { x: 9, y: 3 }
+      ]
+    };
+
+    function isNearInt(v) { return Number.isFinite(v) && Math.abs(v - Math.round(v)) < 1e-5; }
+    function isCleanQuarter(v) { return Number.isFinite(v) && Math.abs(v * 4 - Math.round(v * 4)) < 1e-5; }
+
+    function fmtCoordLabel(v) {
+      if (!Number.isFinite(v)) return '—';
+      if (Math.abs(v) < 1e-5) return '0';
+      if (isNearInt(v)) return String(Math.round(v));
+      return Number(v.toFixed(2)).toString();
+    }
+
+    function verifyPointOnCompiled(compiled, x, y) {
+      if (!compiled || !compiled.equations || !Number.isFinite(x) || !Number.isFinite(y)) return false;
+      for (let i = 0; i < compiled.equations.length; i++) {
+        const eq = compiled.equations[i];
+        if (eq.mode === 'y_of_x') {
+          const fy = eq.fn(x);
+          if (Number.isFinite(fy) && Math.abs(fy - y) < 1e-3) return true;
+        } else if (eq.mode === 'x_of_y') {
+          const fx = eq.fn(y);
+          if (Number.isFinite(fx) && Math.abs(fx - x) < 1e-3) return true;
+        } else {
+          const v = eq.fn(x, y);
+          if (Number.isFinite(v) && Math.abs(v) < 1e-3) return true;
+        }
+      }
+      return false;
+    }
+
+    function computeTablePoints(compiled, rawExpr) {
+      if (!compiled || !compiled.equations || !compiled.equations.length) return [];
+
+      // 1. Check curated exact textbook points first (and verify every point numerically)
+      const key = normalizeExprKey(rawExpr);
+      if (CURATED_POINTS[key]) {
+        const verified = [];
+        for (let i = 0; i < CURATED_POINTS[key].length; i++) {
+          const p = CURATED_POINTS[key][i];
+          if (verifyPointOnCompiled(compiled, p.x, p.y)) {
+            verified.push({
+              x: p.x, y: p.y,
+              xl: p.xl || fmtCoordLabel(p.x),
+              yl: p.yl || fmtCoordLabel(p.y)
+            });
+          }
+        }
+        if (verified.length > 0) return verified;
+      }
+
+      // 2. Universal exact-point solver for ANY equation
+      const eq = compiled.equations[0];
+      const tier1 = []; // exact integer pairs
+      const tier2 = []; // clean decimals (.5, .25) or symbolic pi / e
+      const tier3 = []; // fallback integer inputs
+
+      const addUnique = (arr, pt) => {
+        for (let i = 0; i < arr.length; i++) {
+          if (Math.abs(arr[i].x - pt.x) < 1e-3 && Math.abs(arr[i].y - pt.y) < 1e-3) return;
+        }
+        arr.push(pt);
+      };
+
+      const CANDIDATES = [];
+      for (let k = -12; k <= 12; k++) CANDIDATES.push({ v: k, lbl: String(k), isInt: true });
+      [16, 25, -16, -25, 27, -27, 32, -32].forEach(v => CANDIDATES.push({ v, lbl: String(v), isInt: true }));
+      [-2.5, -1.5, -0.5, -0.25, 0.25, 0.5, 1.5, 2.5].forEach(v => CANDIDATES.push({ v, lbl: String(v), isInt: false }));
+      [
+        { v: -2 * PI, lbl: '-2π' }, { v: -1.5 * PI, lbl: '-3π/2' }, { v: -PI, lbl: '-π' }, { v: -PI / 2, lbl: '-π/2' },
+        { v: PI / 2, lbl: 'π/2' }, { v: PI, lbl: 'π' }, { v: 1.5 * PI, lbl: '3π/2' }, { v: 2 * PI, lbl: '2π' },
+        { v: E, lbl: 'e' }, { v: E * E, lbl: 'e²' }
+      ].forEach(c => CANDIDATES.push({ v: c.v, lbl: c.lbl, isSym: true }));
+
+      if (eq.mode === 'y_of_x') {
+        for (let i = 0; i < CANDIDATES.length; i++) {
+          const c = CANDIDATES[i];
+          const y = eq.fn(c.v);
+          if (!Number.isFinite(y) || Math.abs(y) > 40) continue;
+          const cy = Math.abs(y) < 1e-6 ? 0 : y;
+          if (c.isInt && isNearInt(cy)) {
+            addUnique(tier1, { x: c.v, y: Math.round(cy), xl: c.lbl, yl: String(Math.round(cy)) });
+          } else if ((c.isSym && isCleanQuarter(cy)) || (!c.isSym && isCleanQuarter(cy))) {
+            addUnique(tier2, { x: c.v, y: cy, xl: c.lbl, yl: fmtCoordLabel(cy) });
+          } else if (c.isInt && Math.abs(c.v) <= 4) {
+            addUnique(tier3, { x: c.v, y: cy, xl: c.lbl, yl: fmtCoordLabel(cy) });
+          }
+        }
+        let chosen = tier1.length >= 3 ? tier1 : tier1.concat(tier2);
+        if (chosen.length < 3) chosen = chosen.concat(tier3);
+        const dedup = [];
+        chosen.forEach(p => addUnique(dedup, p));
+        dedup.sort((a, b) => a.x - b.x);
+        if (dedup.length > 11) {
+          // Keep points closest to origin / evenly representative
+          dedup.sort((a, b) => (Math.abs(a.x) + Math.abs(a.y) * 0.5) - (Math.abs(b.x) + Math.abs(b.y) * 0.5));
+          return dedup.slice(0, 11).sort((a, b) => a.x - b.x);
+        }
+        return dedup;
+      }
+
+      if (eq.mode === 'x_of_y') {
+        for (let i = 0; i < CANDIDATES.length; i++) {
+          const c = CANDIDATES[i];
+          const x = eq.fn(c.v);
+          if (!Number.isFinite(x) || Math.abs(x) > 40) continue;
+          const cx = Math.abs(x) < 1e-6 ? 0 : x;
+          if (c.isInt && isNearInt(cx)) {
+            addUnique(tier1, { x: Math.round(cx), y: c.v, xl: String(Math.round(cx)), yl: c.lbl });
+          } else if (isCleanQuarter(cx)) {
+            addUnique(tier2, { x: cx, y: c.v, xl: fmtCoordLabel(cx), yl: c.lbl });
+          } else if (c.isInt && Math.abs(c.v) <= 4) {
+            addUnique(tier3, { x: cx, y: c.v, xl: fmtCoordLabel(cx), yl: c.lbl });
+          }
+        }
+        let chosen = tier1.length >= 3 ? tier1 : tier1.concat(tier2);
+        if (chosen.length < 3) chosen = chosen.concat(tier3);
+        const dedup = [];
+        chosen.forEach(p => addUnique(dedup, p));
+        dedup.sort((a, b) => a.y - b.y);
+        return dedup.slice(0, 11);
+      }
+
+      // Implicit F(x, y) = 0
+      const impPts = [];
+      for (let x = -10; x <= 10; x++) {
+        for (let y = -10; y <= 10; y++) {
+          const v = eq.fn(x, y);
+          if (Number.isFinite(v) && Math.abs(v) < 1e-4) {
+            addUnique(impPts, { x, y, xl: String(x), yl: String(y) });
+          }
+        }
+      }
+      if (impPts.length < 4) {
+        for (let x = -4; x <= 4; x += 0.5) {
+          for (let y = -4; y <= 4; y += 0.5) {
+            const v = eq.fn(x, y);
+            if (Number.isFinite(v) && Math.abs(v) < 1e-4) {
+              addUnique(impPts, { x, y, xl: fmtCoordLabel(x), yl: fmtCoordLabel(y) });
+            }
+          }
+        }
+      }
+      // Also include axis intercepts from 1D root finder
+      find1DRoots(x => eq.fn(x, 0), -10, 10).forEach(rx => {
+        addUnique(impPts, { x: rx, y: 0, xl: fmtCoordLabel(rx), yl: '0' });
+      });
+      find1DRoots(y => eq.fn(0, y), -10, 10).forEach(ry => {
+        addUnique(impPts, { x: 0, y: ry, xl: '0', yl: fmtCoordLabel(ry) });
+      });
+
+      impPts.sort((a, b) => Math.atan2(a.y, a.x) - Math.atan2(b.y, b.x));
+      return impPts.slice(0, 12);
+    }
+
+    function buildTablePopover() {
+      if (!tablePopover) return;
+      const pts = state.tablePoints || [];
+      tablePopover.innerHTML = '';
+
+      const head = document.createElement('div');
+      head.className = 'table-pop-head';
+      head.innerHTML = '<span>Таблица точек</span><span>' + pts.length + ' шт</span>';
+      tablePopover.appendChild(head);
+
+      if (!pts.length) {
+        const empty = document.createElement('div');
+        empty.className = 'roots-empty';
+        empty.textContent = 'Точные точки не найдены';
+        tablePopover.appendChild(empty);
+        return;
+      }
+
+      const cols = document.createElement('div');
+      cols.className = 'val-table-cols';
+      cols.innerHTML = '<span>x</span><span>y</span>';
+      tablePopover.appendChild(cols);
+
+      const grid = document.createElement('div');
+      grid.className = 'val-table-grid';
+      pts.forEach(p => {
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.className = 'val-table-row';
+        row.innerHTML = '<span>' + p.xl + '</span><span>' + p.yl + '</span>';
+        row.addEventListener('click', () => {
+          state.targetView.cx = p.x;
+          state.targetView.cy = p.y;
+          state.vel = { vx: 0, vy: 0 };
+          setHud('x: ' + p.xl + '  y: ' + p.yl);
+          state.rootRipples.push({ x: p.x, y: p.y, start: performance.now() });
+          closeAllPopovers();
+          scheduleFineImplicit();
+          requestRender();
+        });
+        grid.appendChild(row);
+      });
+      tablePopover.appendChild(grid);
+    }
+
+    /* ========================================================================
+       9. STARTUP SPLASH — EXPLOSION OF 30 ROOTS, POINTS & FORMULAS
        ======================================================================== */
     const Splash = (() => {
       let rafId = null, startT = 0, burstTriggered = false, dismissed = false;
       const SYMBOLS = [
-        '√x', '∛x', '√|x|', 'f(x)=0', '±√2', 'y = sin(x)',
+        '√x', '∛x', '(1;1)', '(4;2)', '(9;3)', 'y = sin(x)',
         'y = x²', 'x²+y²=9', '|x|+|y|=4', 'root(n,x)', 'y = √(9-x²)', 'y = |x|',
         'y = 1/x', 'y = ln(x)', 'x = y²', 'y = cos(x)', 'y = eˣ', 'π',
-        '∞', 'y = ∛(x²)', '√|x|+√|y|=2', 'y = tg(x)', 'y = x³−3x', 'max(|x|,|y|)=3',
-        'y = |sin(x)|', 'y = ch(x)', 'y = sinc(x)', 'y = √(x²−4)', '◆', '◆'
+        '∞', '(0;0)', '√|x|+√|y|=2', 'y = tg(x)', 'y = x³−3x', 'max(|x|,|y|)=3',
+        'y = |sin(x)|', 'y = ch(x)', 'f(x)=0', 'y = √(x²−4)', '◆', '◆'
       ];
       const ORBIT_SYMS = ['√', '∛', '|x|', 'ƒ', 'x²', 'π'];
       let particles = [];
@@ -2135,7 +2554,6 @@
             ctx.fillStyle = '#25252B';
             ctx.fillRect(0, 0, w, h);
 
-            // Subtle coordinate grid
             const step = 36;
             ctx.strokeStyle = 'rgba(217, 231, 232, 0.05)';
             ctx.lineWidth = 1;
@@ -2144,9 +2562,8 @@
             for (let y = cy % step; y < h; y += step) { ctx.moveTo(0, y); ctx.lineTo(w, y); }
             ctx.stroke();
 
-            if (t < 0.85) {
-              // Phase 1: 6 large symbols spiral into a glowing teal-ice core
-              const p = t / 0.85;
+            if (t < 0.75) {
+              const p = t / 0.75;
               const easeIn = p * p;
               const coreR = 14 + easeIn * 28;
               const glow = ctx.createRadialGradient(cx, cy, 4, cx, cy, coreR * 2.8);
@@ -2167,17 +2584,15 @@
                 ctx.fillText(ORBIT_SYMS[i], sx, sy);
               }
             } else {
-              // Phase 2: Radial explosion + 2 shockwaves + sine flash + 30 floating formulas
               if (!burstTriggered) {
                 burstTriggered = true;
                 splashOverlay.classList.add('burst-done');
               }
-              const bt = t - 0.85;
-              const burstEase = 1 - Math.pow(1 - Math.min(1, bt / 0.95), 3);
+              const bt = t - 0.75;
+              const burstEase = 1 - Math.pow(1 - Math.min(1, bt / 0.9), 3);
 
-              // Shockwaves (teal & ice)
-              if (bt < 1.1) {
-                const wp = bt / 1.1;
+              if (bt < 1.05) {
+                const wp = bt / 1.05;
                 const r1 = wp * Math.hypot(w, h) * 0.62;
                 ctx.strokeStyle = 'rgba(82, 138, 154, ' + ((1 - wp) * 0.85).toFixed(2) + ')';
                 ctx.lineWidth = 8 * (1 - wp) + 1.5;
@@ -2189,20 +2604,6 @@
                 ctx.beginPath(); ctx.arc(cx, cy, r2, 0, Math.PI * 2); ctx.stroke();
               }
 
-              // Sine wave flash across center
-              if (bt < 0.85) {
-                const fa = 1 - bt / 0.85;
-                ctx.strokeStyle = 'rgba(114, 178, 196, ' + (fa * 0.72).toFixed(2) + ')';
-                ctx.lineWidth = 2.6;
-                ctx.beginPath();
-                for (let x = 0; x <= w; x += 8) {
-                  const y = cy + Math.sin(x * 0.022 - bt * 7) * (54 * fa);
-                  if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-                }
-                ctx.stroke();
-              }
-
-              // 30 flying formulas, roots & diamonds gently floating after burst
               ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
               for (let i = 0; i < particles.length; i++) {
                 const pt = particles[i];
@@ -2253,8 +2654,8 @@
         }
         resizeCanvas();
         if (skipStraightToGraph) {
-          safeStorage.set('gl_setup_v10', '1');
-        } else if (!safeStorage.get('gl_setup_v10')) {
+          safeStorage.set('gl_setup_v11', '1');
+        } else if (!safeStorage.get('gl_setup_v11')) {
           Tutorial.open();
         }
       }
@@ -2263,22 +2664,22 @@
     })();
 
     /* ========================================================================
-       9. 3-STEP ONBOARDING TUTORIAL -> FLOWS INTO DEVICE CALIBRATION
+       10. 3-STEP ONBOARDING TUTORIAL -> FULL-SCREEN PERSONALIZATION
        ======================================================================== */
     const Tutorial = (() => {
       const STEPS = [
         {
           title: 'Формулы и зум',
-          desc: 'Вводите любые уравнения от x и y: y = sin(x), x^2 + y^2 = 9, |x| + |y| = 4. Масштабируйте график двумя пальцами или кнопками + / −.',
+          desc: 'Вводите любые уравнения от x и y: y = √(x), x^2 + y^2 = 9, |x| + |y| = 4. Масштабируйте график двумя пальцами или кнопками + / −.',
           svg: '<svg viewBox="0 0 320 124" fill="none"><path d="M0 62H320M160 0V124" stroke="#528A9A" stroke-opacity="0.35" stroke-width="1.5"/><path d="M24 62 Q92 12 160 62 T296 62" stroke="#72B2C4" stroke-width="3.5" stroke-linecap="round"/><g transform="translate(142,44) scale(0.36)"><use href="#m3-cookie9" fill="#528A9A"/></g></svg>'
         },
         {
-          title: 'Поиск корней',
-          desc: 'Корни на оси OX (y = 0) отмечаются ромбами, а пересечения с OY — точками. Нажмите «Корни: N» в углу, чтобы открыть список и перейти к любому корню.',
-          svg: '<svg viewBox="0 0 320 124" fill="none"><path d="M0 62H320M160 0V124" stroke="#528A9A" stroke-opacity="0.35" stroke-width="1.5"/><path d="M26 62 Q93 14 160 62 T294 62" stroke="#72B2C4" stroke-width="3.5" fill="none"/><polygon points="160,54 168,62 160,70 152,62" fill="#D9E7E8" stroke="#528A9A" stroke-width="2"/><circle cx="160" cy="62" r="18" stroke="#72B2C4" stroke-width="1.5" opacity="0.55"/></svg>'
+          title: 'Точные точки и корни',
+          desc: 'Реальные координаты (0; 0), (1; 1), (4; 2), (9; 3) отображаются прямо на кривой. Нажмите «Точки: N», чтобы открыть таблицу x | y и перейти к любой точке.',
+          svg: '<svg viewBox="0 0 320 124" fill="none"><path d="M20 98H300M50 12V114" stroke="#528A9A" stroke-opacity="0.4" stroke-width="1.5"/><path d="M50 98 Q110 42 280 28" stroke="#72B2C4" stroke-width="3.5" stroke-linecap="round"/><circle cx="50" cy="98" r="5" fill="#D9E7E8" stroke="#528A9A" stroke-width="2"/><circle cx="96" cy="68" r="5" fill="#D9E7E8" stroke="#528A9A" stroke-width="2"/><circle cx="176" cy="46" r="5" fill="#D9E7E8" stroke="#528A9A" stroke-width="2"/><circle cx="264" cy="30" r="5" fill="#D9E7E8" stroke="#528A9A" stroke-width="2"/><text x="104" y="62" fill="#D9E7E8" font-size="11" font-family="monospace">(1; 1)</text><text x="184" y="40" fill="#D9E7E8" font-size="11" font-family="monospace">(4; 2)</text></svg>'
         },
         {
-          title: '72 формулы и пасхалки',
+          title: '72 формулы и 10 пасхалок',
           desc: 'В каталоге 72 формулы за 7–11 классы, разделы «Корни √», «Модули |x|», «Вышмат» и 10 секретных пасхалок с настоящими математическими формулами.',
           svg: '<svg viewBox="0 0 320 124" fill="none"><path d="M0 62H320M160 0V124" stroke="#528A9A" stroke-opacity="0.35" stroke-width="1.5"/><circle cx="160" cy="62" r="36" stroke="#72B2C4" stroke-width="3.5"/><g transform="translate(222,24) scale(0.42)"><use href="#m3-star" fill="#528A9A"/></g></svg>'
         }
@@ -2310,9 +2711,6 @@
       return { open, skip, next };
     })();
 
-    /* ========================================================================
-       10. FULL-SCREEN "НАСТРАИВАЕМ ПОД ВАС" PERSONALIZATION (NO DEVICE INFO)
-       ======================================================================== */
     const Personalization = (() => {
       let rafId = null, doneTimer = null, fadeTimer = null, running = false;
 
@@ -2325,7 +2723,7 @@
 
       function finish() {
         stop();
-        safeStorage.set('gl_setup_v10', '1');
+        safeStorage.set('gl_setup_v11', '1');
         if (setupOverlay) {
           setupOverlay.classList.add('fading');
           fadeTimer = setTimeout(() => {
@@ -2356,7 +2754,7 @@
           setupOverlay.classList.add('open');
         }
 
-        const DURATION = 2300;
+        const DURATION = 2100;
         const startT = performance.now();
 
         function step(now) {
@@ -2383,7 +2781,7 @@
           } else {
             rafId = null;
             if (setupStatusText) setupStatusText.textContent = 'Готово!';
-            doneTimer = setTimeout(finish, 350);
+            doneTimer = setTimeout(finish, 320);
           }
         }
         rafId = requestAnimationFrame(step);
@@ -2393,17 +2791,24 @@
     })();
 
     /* ========================================================================
-       11. GRAPH ENGINE & ROOTS FINDER (ZERO shadowBlur, ZERO AUDIO)
+       11. GRAPH ENGINE, EXACT POINTS & ROOTS FINDER (ZERO shadowBlur)
        ======================================================================== */
     function sanitizeView() {
       if (!Number.isFinite(state.view.cx)) state.view.cx = 0;
       if (!Number.isFinite(state.view.cy)) state.view.cy = 0;
-      if (!Number.isFinite(state.view.scale) || state.view.scale <= 0) state.view.scale = 52;
+      if (!Number.isFinite(state.view.scale) || state.view.scale <= 0) state.view.scale = 48;
       state.view.scale = Math.max(8, Math.min(800, state.view.scale));
       if (!Number.isFinite(state.targetView.cx)) state.targetView.cx = state.view.cx;
       if (!Number.isFinite(state.targetView.cy)) state.targetView.cy = state.view.cy;
       if (!Number.isFinite(state.targetView.scale) || state.targetView.scale <= 0) state.targetView.scale = state.view.scale;
       state.targetView.scale = Math.max(8, Math.min(800, state.targetView.scale));
+    }
+
+    function frameSqrtDefault() {
+      // Frame y = √(x) so (0;0), (1;1), (4;2), (9;3) are all clearly visible on any screen width
+      const s = Math.max(22, Math.min(44, (state.W - 56) / 11.2));
+      state.view = { cx: 4.5, cy: 1.5, scale: s };
+      state.targetView = { cx: 4.5, cy: 1.5, scale: s };
     }
 
     const w2sX = x => state.W * 0.5 + (x - state.view.cx) * state.view.scale;
@@ -2445,6 +2850,38 @@
       gCtx.closePath();
       gCtx.fillStyle = fill; gCtx.fill();
       gCtx.strokeStyle = stroke; gCtx.lineWidth = 1.8; gCtx.stroke();
+    }
+
+    function drawPillLabel(text, cx, cy, pal) {
+      gCtx.font = '600 10.5px ui-monospace, monospace';
+      const tw = gCtx.measureText(text).width + 10;
+      const th = 17;
+      const x = cx - tw * 0.5;
+      const y = cy - th * 0.5;
+      const r = 8;
+
+      gCtx.beginPath();
+      gCtx.moveTo(x + r, y);
+      gCtx.lineTo(x + tw - r, y);
+      gCtx.quadraticCurveTo(x + tw, y, x + tw, y + r);
+      gCtx.lineTo(x + tw, y + th - r);
+      gCtx.quadraticCurveTo(x + tw, y + th, x + tw - r, y + th);
+      gCtx.lineTo(x + r, y + th);
+      gCtx.quadraticCurveTo(x, y + th, x, y + th - r);
+      gCtx.lineTo(x, y + r);
+      gCtx.quadraticCurveTo(x, y, x + r, y);
+      gCtx.closePath();
+
+      gCtx.fillStyle = pal.pillBg;
+      gCtx.fill();
+      gCtx.strokeStyle = pal.pillBorder;
+      gCtx.lineWidth = 1;
+      gCtx.stroke();
+
+      gCtx.fillStyle = pal.ptFill;
+      gCtx.textAlign = 'center';
+      gCtx.textBaseline = 'middle';
+      gCtx.fillText(text, cx, cy + 0.5);
     }
 
     function strokeTwoPass(buildPathFn, pal) {
@@ -2560,7 +2997,7 @@
             const wx = isY ? 0 : val, wy = isY ? val : 0;
             state.targetView.cx = wx; state.targetView.cy = wy;
             state.rootRipples.push({ x: wx, y: wy, start: performance.now() });
-            closeRootsPopover();
+            closeAllPopovers();
             scheduleFineImplicit();
             requestRender();
           });
@@ -2572,39 +3009,65 @@
       addSec('Ось OY (x = 0)', yInts, true);
     }
 
-    function drawRoots(roots, pal, now) {
+    function drawPointsAndRoots(roots, pal, now) {
       if (!state.showKeyPoints) return;
-      const drawn = [], labels = [], showLbl = roots.xRoots.length <= 8;
+      const placedBoxes = [
+        // Reserve top-left HUD area & bottom-right controls area so labels never overlap them
+        { x: 0, y: 0, w: 220, h: 78 },
+        { x: Math.max(0, state.W - 250), y: Math.max(0, state.H - 64), w: 250, h: 64 }
+      ];
 
-      roots.yInts.slice(0, 10).forEach(wy => {
-        const sx = w2sX(0), sy = w2sY(wy);
-        if (sx >= 8 && sx <= state.W - 8 && sy >= 8 && sy <= state.H - 8) drawDot(sx, sy, pal.bg, pal.yintStroke, 5);
-      });
+      const collides = (bx, by, bw, bh) => {
+        if (bx < 4 || bx + bw > state.W - 4 || by < 4 || by + bh > state.H - 4) return true;
+        for (let i = 0; i < placedBoxes.length; i++) {
+          const o = placedBoxes[i];
+          if (bx < o.x + o.w + 3 && bx + bw + 3 > o.x && by < o.y + o.h + 3 && by + bh + 3 > o.y) return true;
+        }
+        return false;
+      };
 
+      // 1. Draw real characteristic points from tablePoints with non-overlapping pill labels
+      const pts = state.tablePoints || [];
+      gCtx.font = '600 10.5px ui-monospace, monospace';
+      for (let i = 0; i < pts.length; i++) {
+        const p = pts[i];
+        const sx = w2sX(p.x), sy = w2sY(p.y);
+        if (sx < 6 || sx > state.W - 6 || sy < 6 || sy > state.H - 6) continue;
+        drawDot(sx, sy, pal.ptFill, pal.ptStroke, 4.8);
+
+        const txt = '(' + p.xl + '; ' + p.yl + ')';
+        const tw = gCtx.measureText(txt).width + 10;
+        const th = 17;
+        // Try above, below, right, left
+        const offsets = [
+          [sx, sy - 18],
+          [sx, sy + 18],
+          [sx + tw * 0.5 + 10, sy],
+          [sx - tw * 0.5 - 10, sy]
+        ];
+        for (let k = 0; k < offsets.length; k++) {
+          const cx = offsets[k][0], cy = offsets[k][1];
+          const bx = cx - tw * 0.5, by = cy - th * 0.5;
+          if (!collides(bx, by, tw, th)) {
+            placedBoxes.push({ x: bx, y: by, w: tw, h: th });
+            drawPillLabel(txt, cx, cy, pal);
+            break;
+          }
+        }
+      }
+
+      // 2. Draw roots (y = 0) as crisp diamonds
+      const drawnRoots = [];
       roots.xRoots.forEach(wx => {
         const sx = w2sX(wx), sy = w2sY(0);
         if (sx < 8 || sx > state.W - 8 || sy < 8 || sy > state.H - 8) return;
-        for (let i = 0; i < drawn.length; i++) if (Math.hypot(drawn[i].x - sx, drawn[i].y - sy) < 26) return;
-        if (drawn.length >= 16) return;
-        drawn.push({ x: sx, y: sy });
-        drawDiamond(sx, sy, pal.rootFill, pal.curveMain, 5.5);
-        if (showLbl) {
-          const txt = '(' + fmtNum(wx) + '; 0)', tw = txt.length * 6.2 + 8, bx = sx - tw / 2, by = sy - 22;
-          let clash = bx < 6 || bx + tw > state.W - 6 || by < 36 || by > state.H - 48;
-          for (let i = 0; !clash && i < labels.length; i++) if (Math.abs(labels[i].x - sx) < (labels[i].w + tw) * 0.5 + 4 && Math.abs(labels[i].y - by) < 18) clash = true;
-          if (!clash) {
-            labels.push({ x: sx, y: by, w: tw });
-            gCtx.save();
-            gCtx.fillStyle = pal.bg; gCtx.globalAlpha = 0.88; gCtx.fillRect(bx, by, tw, 15);
-            gCtx.globalAlpha = 1; gCtx.fillStyle = pal.rootFill;
-            gCtx.font = '600 10.5px ui-monospace, monospace';
-            gCtx.textAlign = 'center'; gCtx.textBaseline = 'middle';
-            gCtx.fillText(txt, sx, by + 7.5);
-            gCtx.restore();
-          }
-        }
+        for (let i = 0; i < drawnRoots.length; i++) if (Math.hypot(drawnRoots[i].x - sx, drawnRoots[i].y - sy) < 22) return;
+        if (drawnRoots.length >= 16) return;
+        drawnRoots.push({ x: sx, y: sy });
+        drawDiamond(sx, sy, pal.rootFill, pal.curveMain, 5.2);
       });
 
+      // 3. Draw expanding ripple rings when user clicks a point/root
       for (let i = state.rootRipples.length - 1; i >= 0; i--) {
         const rp = state.rootRipples[i], age = (now - rp.start) / 520;
         if (age >= 1) { state.rootRipples.splice(i, 1); continue; }
@@ -2797,15 +3260,17 @@
           if (sy > 22 && sy < state.H - 22) gCtx.fillText(fmtNum(y), lblX, sy);
         }
 
-        if (hudRootsBtn) hudRootsBtn.style.display = 'inline-flex';
         if (!state.compiled || !state.compiled.equations || !state.compiled.equations.length) {
+          if (hudPointsText) hudPointsText.textContent = 'Точки: 0';
           if (hudRootsText) hudRootsText.textContent = 'Корни: 0';
           return;
         }
 
         const roots = computeRoots(xMin, xMax, yMin, yMax);
         state.rootsData = roots;
+        const pTxt = 'Точки: ' + state.tablePoints.length;
         const rTxt = 'Корни: ' + roots.xRoots.length;
+        if (hudPointsText && hudPointsText.textContent !== pTxt) hudPointsText.textContent = pTxt;
         if (hudRootsText && hudRootsText.textContent !== rTxt) hudRootsText.textContent = rTxt;
 
         const eqs = state.compiled.equations;
@@ -2831,7 +3296,7 @@
           }
         }
 
-        drawRoots(roots, pal, now);
+        drawPointsAndRoots(roots, pal, now);
 
         const primary = eqs[0];
         if (primary.mode === 'y_of_x') {
@@ -2973,10 +3438,10 @@
        13. FORMULA, REAL-FORMULA EASTER EGGS & CATALOG RENDERER
        ======================================================================== */
     function activateEgg(egg) {
-      closeRootsPopover();
+      closeAllPopovers();
       if (foundEggs.indexOf(egg.id) === -1) {
         foundEggs.push(egg.id);
-        safeStorage.set('gl_eggs_v10', JSON.stringify(foundEggs));
+        safeStorage.set('gl_eggs_v11', JSON.stringify(foundEggs));
       }
       let targetZoom = egg.zoom || 48;
       if (egg.fitHalfWidth && state.W > 100) {
@@ -2999,8 +3464,8 @@
     function exitEgg() {
       state.activeEgg = null;
       if (eggBadge) eggBadge.classList.remove('show');
-      state.targetView = { cx: 0, cy: 0, scale: 52 };
-      setFormula('y = sin(x)', '10 класс', 'Период 2π, корни в точках πk', 'Синусоида');
+      frameSqrtDefault();
+      setFormula('y = √(x)', 'Корни √', 'Точки: (0;0), (1;1), (4;2), (9;3)', 'Квадратный корень');
     }
 
     function setFormula(expr, tag, desc, name) {
@@ -3010,6 +3475,7 @@
       if (formulaInput) formulaInput.value = expr;
       try {
         state.compiled = MathParser.compileEquation(expr);
+        state.tablePoints = computeTablePoints(state.compiled, expr);
         if (formulaCapsule) formulaCapsule.classList.remove('has-error');
         if (formulaError) formulaError.style.display = 'none';
         if (tag && infoTag) infoTag.textContent = tag;
@@ -3095,7 +3561,12 @@
           '<div class="card-hint">' + hint + '</div>';
         card.addEventListener('click', () => {
           closeOverlay(catalogBackdrop);
-          state.targetView = { cx: 0, cy: 0, scale: zoom || 52 };
+          const norm = normalizeExprKey(expr);
+          if (norm === 'y=sqrt(x)') {
+            frameSqrtDefault();
+          } else {
+            state.targetView = { cx: 0, cy: 0, scale: zoom || 48 };
+          }
           setFormula(expr, cat, hint, name);
         });
         catalogGrid.appendChild(card);
@@ -3193,6 +3664,7 @@
     /* ========================================================================
        15. RESPONSIVE RESIZE & SAFE BOOT
        ======================================================================== */
+    let initialFramed = false;
     function resizeCanvas() {
       try {
         if (!canvasStage || !graphCanvas) return;
@@ -3207,6 +3679,10 @@
         if (graphCanvas.width !== pw || graphCanvas.height !== ph) {
           graphCanvas.width = pw;
           graphCanvas.height = ph;
+        }
+        if (!initialFramed && w > 100) {
+          initialFramed = true;
+          frameSqrtDefault();
         }
         drawGraph(performance.now());
       } catch (e) {}
@@ -3223,8 +3699,8 @@
     // Boot subsystems independently
     initM3Shapes();
     setupPWA();
-    applyTheme(safeStorage.get('gl_theme_v10') || 'dark');
-    setFormula('y = sin(x)', '10 класс', 'Период 2π, корни в точках πk', 'Синусоида');
+    applyTheme(safeStorage.get('gl_theme_v11') || 'dark');
+    setFormula('y = √(x)', 'Корни √', 'Точки: (0;0), (1;1), (4;2), (9;3)', 'Квадратный корень');
     resizeCanvas();
     requestAnimationFrame(resizeCanvas);
     setTimeout(resizeCanvas, 120);
